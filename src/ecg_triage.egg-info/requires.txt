@@ -1,0 +1,14 @@
+numpy
+onnxruntime
+
+[dev]
+pytest
+ruff
+
+[train]
+torch
+wfdb
+pandas
+scikit-learn
+matplotlib
+tqdm
