@@ -36,7 +36,7 @@ def predicted_text(p_row):
 
 def biggest_error(y_row, p_row):
     i = int(np.argmax(np.abs(p_row - y_row)))
-        if abs(p_row[i] - y_row[i]) < 0.5:
+    if abs(p_row[i] - y_row[i]) < 0.5:
         return "correct (all classes within 0.5)"
     if y_row[i]:
         return f"missed {CLASSES[i]} (said {p_row[i]:.2f})"
