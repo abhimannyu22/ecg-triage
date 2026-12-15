@@ -5,7 +5,6 @@ Full run:     python -m training.train --epochs 30
 Lead I only:  python -m training.train --epochs 30 --leads I
 """
 import argparse
-import math
 import random
 import time
 from pathlib import Path
@@ -55,7 +54,6 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--leads", choices=["all", "I"], default="all")
     parser.add_argument("--limit", type=int, default=None, help="train on only N ECGs (quick test)")
-    parser.add_argument("--patience", type=int, default=8, help="stop after N epochs with no improvement")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -78,16 +76,9 @@ def main():
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-2)
     loss_fn = nn.BCEWithLogitsLoss()
 
-    # NEW: learning rate rises, then falls smoothly to almost zero by the last epoch
-    steps_per_epoch = math.ceil(len(X_train) / args.batch_size)
-    scheduler = torch.optim.lr_scheduler.OneCycleLR(
-        optimizer, max_lr=args.lr, epochs=args.epochs, steps_per_epoch=steps_per_epoch
-    )
-
     out_dir = Path("models")
     out_dir.mkdir(exist_ok=True)
     best_auc = 0.0
-    epochs_without_improvement = 0            # NEW: for early stopping
 
     for epoch in range(1, args.epochs + 1):
         model.train()
@@ -100,25 +91,17 @@ def main():
             optimizer.zero_grad()              # 2. clear old corrections
             loss.backward()                    # 3. work out corrections
             optimizer.step()                   # 4. apply them
-            scheduler.step()                   # NEW: 5. adjust the learning rate
             total_loss += loss.item() * len(xb)
 
         val_probs = predict(model, X_val, device)
         val_auc = roc_auc_score(y_val, val_probs, average="macro")
-        lr_now = scheduler.get_last_lr()[0]
         print(f"Epoch {epoch:2d} | loss {total_loss / len(X_train):.4f} "
-              f"| val AUROC {val_auc:.4f} | lr {lr_now:.1e} | {time.time() - start_time:.0f}s")
+              f"| val AUROC {val_auc:.4f} | {time.time() - start_time:.0f}s")
 
         if val_auc > best_auc:
             best_auc = val_auc
-            epochs_without_improvement = 0
             torch.save(model.state_dict(), out_dir / f"resnet_{args.leads}.pt")
             print("   -> saved new best model")
-        else:
-            epochs_without_improvement += 1
-            if epochs_without_improvement >= args.patience:     # NEW: early stopping
-                print(f"No improvement for {args.patience} epochs - stopping early.")
-                break
 
     print(f"Best validation AUROC: {best_auc:.4f}")
 
