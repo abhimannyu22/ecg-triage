@@ -1,8 +1,9 @@
 """Train the ECG ResNet.
 
-Quick test:   python -m training.train --epochs 1 --limit 2000
-Full run:     python -m training.train --epochs 30
-Lead I only:  python -m training.train --epochs 30 --leads I
+Quick test:    python -m training.train --epochs 1 --limit 2000
+Full run:      python -m training.train --epochs 30
+Lead I only:   python -m training.train --epochs 30 --leads I
+Lead dropout:  python -m training.train --epochs 30 --leads dropout
 """
 import argparse
 import random
@@ -36,6 +37,31 @@ def batches(X, y, batch_size):
         yield xb, yb
 
 
+def random_lead_mask(xb):
+    """NEW: randomly hide leads (set them to 0). xb: (batch, 12, time), already normalized.
+    1/3 of ECGs keep all leads, 1/3 keep only Lead I, 1/3 keep Lead I + a random half of the rest."""
+    batch_size = xb.shape[0]
+    mask = torch.ones(batch_size, 12, 1)
+    dice = torch.rand(batch_size)
+
+    only_lead_I = dice < 1 / 3
+    mask[only_lead_I, 1:] = 0
+
+    random_subset = dice >= 2 / 3
+    keep = (torch.rand(batch_size, 12, 1) >= 0.5).float()
+    keep[:, 0] = 1                                   # Lead I is always kept
+    mask[random_subset] = keep[random_subset]
+
+    return xb * mask
+
+
+def only_lead_I(X):
+    """NEW: copy of X with every lead except Lead I set to zero."""
+    X = X.copy()
+    X[:, :, 1:] = 0
+    return X
+
+
 @torch.no_grad()
 def predict(model, X, device, batch_size=256):
     """Return probabilities (0 to 1) for every ECG in X."""
@@ -52,7 +78,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--leads", choices=["all", "I"], default="all")
+    parser.add_argument("--leads", choices=["all", "I", "dropout"], default="all")
     parser.add_argument("--limit", type=int, default=None, help="train on only N ECGs (quick test)")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -72,6 +98,8 @@ def main():
         X_train, y_train = X_train[:args.limit], y_train[:args.limit]
     print(f"Train ECGs: {len(X_train)} | Validation ECGs: {len(X_val)} | Leads: {X.shape[2]}")
 
+    X_val_lead_I = only_lead_I(X_val) if args.leads == "dropout" else None
+
     model = ECGResNet(n_leads=X.shape[2]).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-2)
     loss_fn = nn.BCEWithLogitsLoss()
@@ -86,6 +114,8 @@ def main():
         total_loss = 0.0
 
         for xb, yb in batches(X_train, y_train, args.batch_size):
+            if args.leads == "dropout":
+                xb = random_lead_mask(xb)      # NEW: hide random leads
             xb, yb = xb.to(device), yb.to(device)
             loss = loss_fn(model(xb), yb)      # 1. how wrong are we?
             optimizer.zero_grad()              # 2. clear old corrections
@@ -93,17 +123,24 @@ def main():
             optimizer.step()                   # 4. apply them
             total_loss += loss.item() * len(xb)
 
-        val_probs = predict(model, X_val, device)
-        val_auc = roc_auc_score(y_val, val_probs, average="macro")
-        print(f"Epoch {epoch:2d} | loss {total_loss / len(X_train):.4f} "
-              f"| val AUROC {val_auc:.4f} | {time.time() - start_time:.0f}s")
+        val_auc = roc_auc_score(y_val, predict(model, X_val, device), average="macro")
+        message = f"val AUROC {val_auc:.4f}"
+        score = val_auc
 
-        if val_auc > best_auc:
-            best_auc = val_auc
+        if args.leads == "dropout":            # NEW: also score with Lead I only
+            val_auc_I = roc_auc_score(y_val, predict(model, X_val_lead_I, device), average="macro")
+            score = (val_auc + val_auc_I) / 2
+            message = f"val AUROC 12-lead {val_auc:.4f} | Lead I {val_auc_I:.4f} | avg {score:.4f}"
+
+        print(f"Epoch {epoch:2d} | loss {total_loss / len(X_train):.4f} "
+              f"| {message} | {time.time() - start_time:.0f}s")
+
+        if score > best_auc:
+            best_auc = score
             torch.save(model.state_dict(), out_dir / f"resnet_{args.leads}.pt")
             print("   -> saved new best model")
 
-    print(f"Best validation AUROC: {best_auc:.4f}")
+    print(f"Best validation score: {best_auc:.4f}")
 
 
 if __name__ == "__main__":
