@@ -1,0 +1,2 @@
+Bodoni Moda (Indestructible Type) and Geist (Vercel), both under the SIL Open Font License 1.1.
+Latin subsets taken from the @fontsource npm packages.

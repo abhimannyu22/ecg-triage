@@ -3,27 +3,207 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ECG Triage - research demo</title>
-  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+  <title>ECG Triage: an ECG, read in your browser</title>
+  <meta name="description" content="A 1.4 MB neural network checks a 10-second ECG for five abnormalities, entirely in your browser. Research and educational use only.">
+  <meta name="theme-color" content="#0b0707">
+  <link rel="preload" href="fonts/bodoni-moda-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/motion-11.11.13.js"></script>
+  <script>
+    // Animation runs only when Motion loaded and the visitor has not asked for reduced motion.
+    if (window.Motion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("animate");
+    }
+    document.documentElement.classList.add("js");
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js"></script>
   <script src="ecg.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <p id="disclaimer"><strong>Research and educational use only.</strong>
-    Not a medical device. Not for clinical decisions. Not validated for diagnosis.</p>
+  <a class="skip" href="#reader">Skip to the reader</a>
 
-  <h1>ECG Triage</h1>
-  <p id="status">Loading model...</p>
+  <div class="banner" role="note">
+    <p class="container banner-inner">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5M12 18v.01"/></svg>
+      <span><strong>Research and educational use only.</strong> Not a medical device. Not for clinical decisions. Not validated for diagnosis.</span>
+    </p>
+  </div>
 
-  <p>
-    <label>Sample ECG: <select id="sample"></select></label>
-    &nbsp;
-    <label><input type="radio" name="mode" value="12-lead" checked> 12-lead</label>
-    <label><input type="radio" name="mode" value="lead-I"> Lead I only</label>
-  </p>
+  <header class="bar" id="bar">
+    <div class="container bar-inner">
+      <a class="wordmark" href="#top">ECG Triage</a>
+      <nav aria-label="Page">
+        <a href="#results">Results</a>
+        <a href="#device">How it runs</a>
+        <a class="btn btn--ghost btn--small" href="https://github.com/abhimannyu22/ecg-triage">Code on GitHub</a>
+      </nav>
+    </div>
+  </header>
 
-  <p id="info"></p>
-  <table id="results" border="1" cellpadding="4"></table>
-  <p id="parity"></p>
+  <main id="top">
+    <section class="hero container" aria-labelledby="hero-title">
+      <h1 id="hero-title">An ECG, read in your browser.</h1>
+      <div class="hero-foot">
+        <p class="lead">A 1.4 MB network checks a 10-second ECG for five abnormalities.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#reader">Read an ECG</a>
+          <a class="btn btn--ghost" href="#results">See the results</a>
+        </div>
+      </div>
+      <p class="status" id="status" role="status">Loading the model engine, about 10 MB on your first visit.</p>
+      <noscript><p class="status">The reader needs JavaScript. The results further down read fine without it.</p></noscript>
+    </section>
+
+    <section class="reader container" id="reader" aria-label="The ECG reader">
+      <div class="monitor">
+        <div class="monitor-head">
+          <p id="trace-title">&nbsp;</p>
+          <p class="scale">25 mm/s, 10 mm/mV</p>
+        </div>
+        <canvas id="ecg" role="img" aria-label="ECG waveform"></canvas>
+      </div>
+
+      <div class="console">
+        <fieldset class="controls" id="controls" disabled>
+          <legend class="visually-hidden">Reader controls</legend>
+
+          <div class="field field--sample">
+            <label class="label" for="sample">ECG to read</label>
+            <select id="sample"></select>
+          </div>
+
+          <div class="dock">
+            <fieldset class="field switch">
+              <legend class="label">Leads used</legend>
+              <div class="segmented">
+                <span class="seg-pill" id="seg-pill" aria-hidden="true"></span>
+                <input type="radio" id="mode-12" name="mode" value="12-lead" checked>
+                <label for="mode-12">12 leads</label>
+                <input type="radio" id="mode-1" name="mode" value="lead-I">
+                <label for="mode-1">Lead I only</label>
+              </div>
+              <p class="hint" id="mode-hint"></p>
+            </fieldset>
+
+            <div class="field noise">
+              <label class="label" for="noise">Added noise <output id="noise-value" for="noise">0.00 mV</output></label>
+              <input type="range" id="noise" min="0" max="0.5" step="0.01" value="0">
+              <div class="limits" aria-hidden="true">
+                <span class="limit" id="limit-lead-I" style="left: 15%">Lead I</span>
+                <span class="limit" id="limit-12-lead" style="left: 30%">12 leads</span>
+              </div>
+              <p class="hint">Each mark is where that setting stops reading.</p>
+            </div>
+          </div>
+
+          <div class="field field--upload">
+            <label class="label" for="upload">Open your own ECG</label>
+            <input type="file" id="upload" accept=".csv,text/csv">
+            <p class="hint">CSV, 1000 rows by 12 leads, millivolts, 100 Hz. It stays on your computer.</p>
+          </div>
+        </fieldset>
+
+        <section class="output" aria-live="polite" aria-labelledby="output-title">
+          <h2 class="panel-title" id="output-title">What the model sees</h2>
+          <p id="decision" class="decision">&nbsp;</p>
+          <div id="bars"></div>
+          <p class="hint">Bars: the current setting. Thin line: the other.
+            <svg class="icon icon--inline" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            marks the cardiologist’s label. An estimate, never a diagnosis.</p>
+        </section>
+
+        <section class="about" aria-labelledby="about-title">
+          <h2 class="panel-title" id="about-title">This recording</h2>
+          <p id="info"></p>
+          <details>
+            <summary>Check against the Python model</summary>
+            <p id="parity" class="hint"></p>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <section class="moments container" aria-labelledby="moments-title">
+      <h2 id="moments-title">Four records worth a look</h2>
+      <ul class="moment-list">
+        <li class="moment">
+          <h3>It reads.</h3>
+          <p>Record 18638, a conduction block: CD at 1.00 with twelve leads, 0.88 with Lead I.</p>
+          <button class="btn btn--ghost" type="button" data-ecg="18638" data-mode="12-lead">Load record 18638</button>
+        </li>
+        <li class="moment">
+          <h3>One lead, a different answer.</h3>
+          <p>Record 1394, ST/T changes. With Lead I alone, MI climbs from 0.07 to 0.63.</p>
+          <button class="btn btn--ghost" type="button" data-ecg="1394" data-mode="lead-I">Load record 1394</button>
+        </li>
+        <li class="moment">
+          <h3>It refuses.</h3>
+          <p>Record 11124 carries a 13 mV noise spike, so the model will not guess.</p>
+          <button class="btn btn--ghost" type="button" data-ecg="11124" data-mode="12-lead">Load record 11124</button>
+        </li>
+        <li class="moment">
+          <h3>It gets one wrong.</h3>
+          <p>Record 10563 has a fascicular block, which the model reads as MI at 0.96.</p>
+          <button class="btn btn--ghost" type="button" data-ecg="10563" data-mode="12-lead">Load record 10563</button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="compare container" id="results" aria-labelledby="results-title">
+      <div class="compare-head">
+        <h2 id="results-title">Twelve leads against one.</h2>
+        <p>One model, scored on 2,158 test ECGs (PTB-XL fold 10), given all twelve leads or Lead I alone.</p>
+      </div>
+
+      <div class="figures">
+        <p class="figure-pair"><span class="figure">0.926</span><span class="figure-label">AUROC with twelve leads, 95% CI 0.919 to 0.933</span></p>
+        <p class="figure-pair"><span class="figure">0.836</span><span class="figure-label">AUROC with Lead I alone, 95% CI 0.824 to 0.847</span></p>
+      </div>
+
+      <table class="pairs">
+        <caption class="visually-hidden">Test AUROC per class, twelve leads and Lead I only. 0.5 is chance.</caption>
+        <thead>
+          <tr><th scope="col">Class</th><th scope="col">Test AUROC <span class="axis-note">from 0.5, chance, to 1.0</span></th></tr>
+        </thead>
+        <tbody>
+          <tr style="--a: 0.945; --b: 0.889"><th scope="row">Normal ECG</th><td><span class="pair"><span class="pbar pbar--a"><span>0.945</span></span><span class="pbar pbar--b"><span>0.889</span></span></span></td></tr>
+          <tr style="--a: 0.928; --b: 0.785"><th scope="row">Myocardial infarction</th><td><span class="pair"><span class="pbar pbar--a"><span>0.928</span></span><span class="pbar pbar--b"><span>0.785</span></span></span></td></tr>
+          <tr style="--a: 0.935; --b: 0.875"><th scope="row">ST/T change</th><td><span class="pair"><span class="pbar pbar--a"><span>0.935</span></span><span class="pbar pbar--b"><span>0.875</span></span></span></td></tr>
+          <tr style="--a: 0.922; --b: 0.816"><th scope="row">Conduction disturbance</th><td><span class="pair"><span class="pbar pbar--a"><span>0.922</span></span><span class="pbar pbar--b"><span>0.816</span></span></span></td></tr>
+          <tr style="--a: 0.901; --b: 0.814"><th scope="row">Hypertrophy</th><td><span class="pair"><span class="pbar pbar--a"><span>0.901</span></span><span class="pbar pbar--b"><span>0.814</span></span></span></td></tr>
+        </tbody>
+      </table>
+      <p class="legend"><span class="key key--a"></span>Twelve leads <span class="key key--b"></span>Lead I only</p>
+      <p class="note">Myocardial infarction loses the most: Lead I sees the side of the heart and misses most inferior and anterior infarcts. A model never trained without the other leads falls to 0.466.</p>
+    </section>
+
+    <section class="device container" id="device" aria-labelledby="device-title">
+      <h2 id="device-title">Small enough to run here.</h2>
+      <dl class="specs">
+        <div><dt>Model size, int8</dt><dd class="figure">1.36 MB</dd></div>
+        <div><dt>Slow-case time (p95), one laptop CPU core</dt><dd class="figure">3.4 ms</dd></div>
+        <div><dt>AUROC lost to int8, at most</dt><dd class="figure">0.0015</dd></div>
+      </dl>
+      <div class="device-foot">
+        <p>Your ECG never leaves this page. The same model runs from Python too:</p>
+        <pre><code>python predict.py samples/record_17577.csv --mode lead-I</code></pre>
+        <a class="btn btn--primary" href="#reader">Read an ECG</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mast">
+    <div class="container">
+      <p class="mast-mark">ECG Triage</p>
+      <div class="mast-cols">
+        <p><strong>Research and educational use only.</strong> Not a medical device. Not for clinical decisions. Not validated for diagnosis.</p>
+        <p>Trained and tested on PTB-XL (Wagner et al., 2020), published on <a href="https://physionet.org/content/ptb-xl/1.0.3/">PhysioNet</a> under CC BY 4.0. Sample recordings are from its test fold.</p>
+        <p id="engine">Runs in your browser with ONNX Runtime Web.</p>
+        <p><a href="https://github.com/abhimannyu22/ecg-triage">Code, results and model card on GitHub</a></p>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
