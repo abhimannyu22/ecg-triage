@@ -1,0 +1,490 @@
+[
+  {
+    "file": "record_17577.csv",
+    "ecg_id": 17577,
+    "labels": [
+      "NORM"
+    ],
+    "age": 37,
+    "sex": "M",
+    "report": "sinusrhythmus lagetyp normal normales ekg",
+    "note": "Typical NORM example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.01,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.9682084918022156,
+          "MI": 0.003919872455298901,
+          "STTC": 0.011759617365896702,
+          "CD": 0.007839744910597801,
+          "HYP": 0.011759617365896702
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.016,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.811413586139679,
+          "MI": 0.09015706926584244,
+          "STTC": 0.023519234731793404,
+          "CD": 0.15679490566253662,
+          "HYP": 0.023519234731793404
+        }
+      }
+    }
+  },
+  {
+    "file": "record_11933.csv",
+    "ecg_id": 11933,
+    "labels": [
+      "NORM"
+    ],
+    "age": 67,
+    "sex": "M",
+    "report": "sinusrhythmus normales ekg",
+    "note": "Typical NORM example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.007,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.5566219091415405,
+          "MI": 0.10583655536174774,
+          "STTC": 0.07839745283126831,
+          "CD": 0.019599363207817078,
+          "HYP": 0.13719554245471954
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.01,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.2704711854457855,
+          "MI": 0.1450352817773819,
+          "STTC": 0.23911221325397491,
+          "CD": 0.23911221325397491,
+          "HYP": 0.388067364692688
+        }
+      }
+    }
+  },
+  {
+    "file": "record_06283.csv",
+    "ecg_id": 6283,
+    "labels": [
+      "MI"
+    ],
+    "age": 55,
+    "sex": "F",
+    "report": "sinusrhythmus lagetyp normal qrs(t) abnorm inferiorer myokardschaden nicht auszuschliessen",
+    "note": "Typical MI example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.007,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.9329296350479126,
+          "MI": 0.04311859607696533,
+          "STTC": 0.007839744910597801,
+          "CD": 0.023519234731793404,
+          "HYP": 0.0
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.009,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.8545321822166443,
+          "MI": 0.05487821251153946,
+          "STTC": 0.011759617365896702,
+          "CD": 0.19991350173950195,
+          "HYP": 0.02743910625576973
+        }
+      }
+    }
+  },
+  {
+    "file": "record_05628.csv",
+    "ecg_id": 5628,
+    "labels": [
+      "MI"
+    ],
+    "age": 72,
+    "sex": "F",
+    "report": "sinusrhythmus linkstyp qrs(t) abnormal inferiorer infarkt mÖglich",
+    "note": "Typical MI example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.007,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.44294559955596924,
+          "MI": 0.16855451464653015,
+          "STTC": 0.019599363207817078,
+          "CD": 0.6977372765541077,
+          "HYP": 0.011759617365896702
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.009,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.5370225310325623,
+          "MI": 0.23911221325397491,
+          "STTC": 0.058798085898160934,
+          "CD": 0.42334622144699097,
+          "HYP": 0.07839745283126831
+        }
+      }
+    }
+  },
+  {
+    "file": "record_00400.csv",
+    "ecg_id": 400,
+    "labels": [
+      "STTC"
+    ],
+    "age": 38,
+    "sex": "F",
+    "report": "sinusrhythmus unspezifisches abnormales t",
+    "note": "Typical STTC example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.006,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.6977372765541077,
+          "MI": 0.007839744910597801,
+          "STTC": 0.3018301725387573,
+          "CD": 0.21559298038482666,
+          "HYP": 0.007839744910597801
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.009,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.7722148895263672,
+          "MI": 0.07055770605802536,
+          "STTC": 0.09015706926584244,
+          "CD": 0.1763942539691925,
+          "HYP": 0.031358979642391205
+        }
+      }
+    }
+  },
+  {
+    "file": "record_01394.csv",
+    "ecg_id": 1394,
+    "labels": [
+      "STTC"
+    ],
+    "age": 65,
+    "sex": "F",
+    "report": "sinusrytm misstÄnkt hypertrofi av vÄnster fÖrmak t-fÖrÄndring antero/infero lateralt sÅsom vid subendokardiell myokardaffektion. Ålder ej bestÄmbar",
+    "note": "Typical STTC example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.014,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.0,
+          "MI": 0.07055770605802536,
+          "STTC": 0.9760482311248779,
+          "CD": 0.07839745283126831,
+          "HYP": 0.2861506938934326
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.013,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.007839744910597801,
+          "MI": 0.6310994625091553,
+          "STTC": 0.7447757720947266,
+          "CD": 0.388067364692688,
+          "HYP": 0.2704711854457855
+        }
+      }
+    }
+  },
+  {
+    "file": "record_18638.csv",
+    "ecg_id": 18638,
+    "labels": [
+      "CD"
+    ],
+    "age": 77,
+    "sex": "M",
+    "report": "sinus rhythm. incomplete right bundle branch block. pr interval is at upper limit. otherwise normal ecg.",
+    "note": "Typical CD example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.012,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.0,
+          "MI": 0.12151604890823364,
+          "STTC": 0.015679489821195602,
+          "CD": 0.999567449092865,
+          "HYP": 0.19991350173950195
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.03,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.18815387785434723,
+          "MI": 0.3175096809864044,
+          "STTC": 0.04311859607696533,
+          "CD": 0.8780514001846313,
+          "HYP": 0.09015706926584244
+        }
+      }
+    }
+  },
+  {
+    "file": "record_15438.csv",
+    "ecg_id": 15438,
+    "labels": [
+      "CD"
+    ],
+    "age": 67,
+    "sex": "M",
+    "report": "sinusrhythmus linkstyp linksschenkelblock path. repolarisation pathologisch",
+    "note": "Typical CD example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.009,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.0,
+          "MI": 0.003919872455298901,
+          "STTC": 0.011759617365896702,
+          "CD": 0.999567449092865,
+          "HYP": 0.12151604890823364
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.012,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.0,
+          "MI": 0.007839744910597801,
+          "STTC": 0.023519234731793404,
+          "CD": 0.999567449092865,
+          "HYP": 0.1450352817773819
+        }
+      }
+    }
+  },
+  {
+    "file": "record_08121.csv",
+    "ecg_id": 8121,
+    "labels": [
+      "HYP"
+    ],
+    "age": 66,
+    "sex": "M",
+    "report": "sinus bradycardia. the bradycardia may be due to beta-blocker therapy. voltages are high in limb leads suggesting lvh. otherwise normal ecg.",
+    "note": "Typical HYP example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.009,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.6977372765541077,
+          "MI": 0.03527885302901268,
+          "STTC": 0.031358979642391205,
+          "CD": 0.02743910625576973,
+          "HYP": 0.16855451464653015
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.013,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.611500084400177,
+          "MI": 0.11367630213499069,
+          "STTC": 0.058798085898160934,
+          "CD": 0.11367630213499069,
+          "HYP": 0.15679490566253662
+        }
+      }
+    }
+  },
+  {
+    "file": "record_10180.csv",
+    "ecg_id": 10180,
+    "labels": [
+      "HYP"
+    ],
+    "age": 60,
+    "sex": "F",
+    "report": "sinus rhythm. voltages are high in chest leads suggesting lvh. non-specific t wave flattening in i, avl.",
+    "note": "Typical HYP example (single label, no noise notes, picked at random).",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.006,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.5370225310325623,
+          "MI": 0.015679489821195602,
+          "STTC": 0.21559298038482666,
+          "CD": 0.019599363207817078,
+          "HYP": 0.3331891596317291
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.006,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.19991350173950195,
+          "MI": 0.388067364692688,
+          "STTC": 0.388067364692688,
+          "CD": 0.11367630213499069,
+          "HYP": 0.21559298038482666
+        }
+      }
+    }
+  },
+  {
+    "file": "record_11124.csv",
+    "ecg_id": 11124,
+    "labels": [
+      "NORM"
+    ],
+    "age": 28,
+    "sex": "M",
+    "report": "sinus rhythm. normal ecg.",
+    "note": "Real recording with a large noise burst: the quality check should abstain.",
+    "expected": {
+      "12-lead": {
+        "ok": false,
+        "reason": "Signal out of range (over 10 mV): saturated or not an ECG.",
+        "noise_mv": 0.0,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": null
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.02,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.6977372765541077,
+          "MI": 0.031358979642391205,
+          "STTC": 0.007839744910597801,
+          "CD": 0.611500084400177,
+          "HYP": 0.07839745283126831
+        }
+      }
+    }
+  },
+  {
+    "file": "record_10563.csv",
+    "ecg_id": 10563,
+    "labels": [
+      "CD",
+      "HYP",
+      "STTC"
+    ],
+    "age": "90+",
+    "sex": "F",
+    "report": "sinus rhythm. abnormal left axis deviation. r-s transition zone in v leads displaced to the right. left anterior fascicular block. left ventricular hypertrophy. st & t abnormality, consider high lateral ischemia or left ventricular strain.",
+    "note": "Known failure: left anterior fascicular block, which the model mistakes for MI.",
+    "expected": {
+      "12-lead": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.01,
+        "missing_leads": [],
+        "mode": "12-lead",
+        "probabilities": {
+          "NORM": 0.0,
+          "MI": 0.9603687524795532,
+          "STTC": 0.21559298038482666,
+          "CD": 0.8427726030349731,
+          "HYP": 0.05095834285020828
+        }
+      },
+      "lead-I": {
+        "ok": true,
+        "reason": "",
+        "noise_mv": 0.012,
+        "missing_leads": [],
+        "mode": "lead-I",
+        "probabilities": {
+          "NORM": 0.007839744910597801,
+          "MI": 0.22735260426998138,
+          "STTC": 0.834932804107666,
+          "CD": 0.21559298038482666,
+          "HYP": 0.576221227645874
+        }
+      }
+    }
+  }
+]
