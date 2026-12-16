@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-train = ["torch", "wfdb", "pandas", "scikit-learn", "matplotlib", "tqdm"]
+train = ["torch", "wfdb", "pandas", "scikit-learn", "matplotlib", "tqdm", "onnx", "onnxscript"]
 dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]

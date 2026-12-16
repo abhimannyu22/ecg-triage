@@ -12,3 +12,5 @@ pandas
 scikit-learn
 matplotlib
 tqdm
+onnx
+onnxscript
