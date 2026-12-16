@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECG Triage - research demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+  <script src="ecg.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <p id="disclaimer"><strong>Research and educational use only.</strong>
+    Not a medical device. Not for clinical decisions. Not validated for diagnosis.</p>
+
+  <h1>ECG Triage</h1>
+  <p id="status">Loading model...</p>
+
+  <p>
+    <label>Sample ECG: <select id="sample"></select></label>
+    &nbsp;
+    <label><input type="radio" name="mode" value="12-lead" checked> 12-lead</label>
+    <label><input type="radio" name="mode" value="lead-I"> Lead I only</label>
+  </p>
+
+  <p id="info"></p>
+  <table id="results" border="1" cellpadding="4"></table>
+  <p id="parity"></p>
+</body>
+</html>
