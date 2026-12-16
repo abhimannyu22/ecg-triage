@@ -16,7 +16,7 @@ import torch
 from sklearn.metrics import roc_auc_score
 from torch import nn
 
-from ecg_triage.preprocess import NORMALIZERS, normalize
+from ecg_triage.preprocess import NORMALIZERS, normalize_fixed
 from training.data import load_cache
 from training.model import ECGResNet
 
@@ -28,7 +28,7 @@ def set_seed(seed):
     torch.manual_seed(seed)
 
 
-def batches(X, y, batch_size, norm=normalize):
+def batches(X, y, batch_size, norm=normalize_fixed):
     """Shuffle, then hand out the data in small groups (batches)."""
     order = np.random.permutation(len(X))
     for start in range(0, len(X), batch_size):
@@ -64,7 +64,7 @@ def only_lead_I(X):
 
 
 @torch.no_grad()
-def predict(model, X, device, batch_size=256, norm=normalize):
+def predict(model, X, device, batch_size=256, norm=normalize_fixed):
     """Return probabilities (0 to 1) for every ECG in X."""
     model.eval()
     probs = []
@@ -80,7 +80,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--leads", choices=["all", "I", "dropout"], default="all")
-    parser.add_argument("--norm", choices=["per-lead", "fixed"], default="per-lead")   # NEW
+    parser.add_argument("--norm", choices=["per-lead", "fixed"], default="fixed")   # NEW
     parser.add_argument("--limit", type=int, default=None, help="train on only N ECGs (quick test)")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -88,7 +88,7 @@ def main():
     set_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     norm = NORMALIZERS[args.norm]                                   # NEW
-    suffix = "" if args.norm == "per-lead" else "_fixed"            # NEW
+    suffix = "" if args.norm == "per-lead" else "_perlead"            # NEW
     print("Device:", device, "| normalization:", args.norm)
 
     data = load_cache()
