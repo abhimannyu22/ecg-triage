@@ -88,7 +88,7 @@ def main():
     set_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     norm = NORMALIZERS[args.norm]                                   # NEW
-    suffix = "" if args.norm == "per-lead" else "_perlead"            # NEW
+    suffix = "" if args.norm == "fixed" else "_perlead"            # NEW
     print("Device:", device, "| normalization:", args.norm)
 
     data = load_cache()
