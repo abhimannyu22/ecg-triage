@@ -20,14 +20,17 @@ CLASS_NAMES = {
 N_SAMPLES = 1000                     # 10 seconds at 100 Hz
 
 MODEL_URL = "https://github.com/abhimannyu22/ecg-triage/releases/download/v0.1.0/ecg_int8.onnx"
-LOCAL_MODEL = Path(__file__).resolve().parents[2] / "models" / "ecg_int8.onnx"
+REPO = Path(__file__).resolve().parents[2]
+LOCAL_MODELS = [REPO / "models" / "ecg_int8.onnx",          # your own export (not in Git)
+                REPO / "web" / "model" / "ecg_int8.onnx"]   # the copy the website uses (in Git)
 CACHE_MODEL = Path.home() / ".cache" / "ecg-triage" / "ecg_int8.onnx"
 
 
 def find_model():
-    """Use the model in the repo's models/ folder if present; otherwise download it once and cache it."""
-    if LOCAL_MODEL.exists():
-        return LOCAL_MODEL
+    """Use a model already in the repo if there is one; otherwise download it once and cache it."""
+    for path in LOCAL_MODELS:
+        if path.exists():
+            return path
     if not CACHE_MODEL.exists():
         CACHE_MODEL.parent.mkdir(parents=True, exist_ok=True)
         print(f"Downloading model weights (1.4 MB) from {MODEL_URL} ...")

@@ -1,0 +1,39 @@
+# Runs on every push and pull request. Two jobs:
+#   python - installs the inference-only package (no PyTorch, no dataset) and runs pytest
+#   web    - runs the browser's ecg.js against the same model in Node and compares with Python
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install (inference only, plus pytest)
+        run: pip install -e ".[dev]"
+      - name: Run tests
+        run: pytest -q
+
+  web:
+    name: Browser parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ecg.js + model vs Python's expected outputs
+        run: npm test
