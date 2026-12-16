@@ -46,7 +46,7 @@ def biggest_error(y_row, p_row):
 def clean_text(value):
     if value is None or (isinstance(value, float) and np.isnan(value)):
         return ""
-    return str(value).replace("|", "/").replace("\n", " ").strip()
+    return " ".join(str(value).replace("|", "/").split())
 
 
 def draw(signal, title, path):
