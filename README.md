@@ -3,6 +3,7 @@
 **[Live demo: abhimannyu22.github.io/ecg-triage](https://abhimannyu22.github.io/ecg-triage/)**
 
 [![CI](https://github.com/abhimannyu22/ecg-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/abhimannyu22/ecg-triage/actions/workflows/ci.yml)
+[![Model on Hugging Face](https://img.shields.io/badge/model-Hugging%20Face-yellow)](https://huggingface.co/abhimannyu22/ecg-triage)
 
 A 1D ResNet that reads a 10-second ECG for five abnormality classes, measures exactly what a single-lead handheld device gives up compared with a 12-lead ECG, refuses to guess on noisy recordings, and runs entirely in your browser as a 1.36 MB int8 model.
 
@@ -64,6 +65,17 @@ samples/record_17577.csv   [12-lead mode]   estimated noise 0.010 mV
   HYP    0.01                        Hypertrophy
 ```
 
+Or install without cloning; the model (1.36 MB) is downloaded on first use from the [GitHub release](https://github.com/abhimannyu22/ecg-triage/releases/tag/v0.1.0), with [Hugging Face](https://huggingface.co/abhimannyu22/ecg-triage) as a mirror, and checked against its SHA-256 fingerprint:
+
+```bash
+pip install git+https://github.com/abhimannyu22/ecg-triage.git
+```
+
+```python
+from ecg_triage.infer import ECGTriage, load_csv
+result = ECGTriage().predict(load_csv("my_ecg.csv"), mode="12-lead")   # or mode="lead-I"
+```
+
 Your own ECG: a CSV with 1000 rows and 12 columns (leads I, II, III, aVR, aVL, aVF, V1–V6), in millivolts, sampled at 100 Hz. Add `--json` for machine-readable output.
 
 ## Train and evaluate from scratch
@@ -94,6 +106,10 @@ python -m training.failures          # the 15 worst predictions, drawn
 python -m training.export            # ONNX, int8, latency
 python -m training.make_samples      # demo samples and their expected outputs
 ```
+
+## Releases
+
+Pushing a version tag (`git tag v0.2.0 && git push origin v0.2.0`) runs `.github/workflows/release.yml`: it checks the committed model's fingerprint, creates the GitHub release with the model attached, and publishes the model and its card to Hugging Face.
 
 ## Tests
 
