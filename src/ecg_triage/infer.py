@@ -25,6 +25,7 @@ N_SAMPLES = 1000                     # 10 seconds at 100 Hz
 # guarantees that what arrives is exactly the model this code was tested with.
 MODEL_URLS = [
     "https://github.com/abhimannyu22/ecg-triage/releases/download/v0.1.0/ecg_int8.onnx",
+    "https://huggingface.co/abhimannyu22/ecg-triage/resolve/main/ecg_int8.onnx",
 ]
 MODEL_SHA256 = "edad0840d24d74afb1a4442f282e8e6d2df1cad5f55f8312737318ccdde57247"
 

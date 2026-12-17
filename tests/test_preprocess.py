@@ -2,8 +2,12 @@
 
 Run: pytest
 """
+import json
+from pathlib import Path
+
 import numpy as np
 
+from ecg_triage.infer import load_csv
 from ecg_triage.preprocess import FIXED_SCALE_MV, normalize_fixed
 from ecg_triage.quality import NOISE_LIMIT_MV, check_quality, noise_level
 
@@ -80,3 +84,17 @@ def test_lead_I_mode_blanks_the_other_leads():
     _, signal = check_quality(make_ecg(), "lead-I")
     assert np.all(signal[:, 1:] == 0)
     assert np.any(signal[:, 0] != 0)
+
+
+def test_preprocessing_matches_fixture():
+    """The fixture the browser parity test uses must describe what Python really computes.
+    If preprocessing changes on purpose, rebuild it: python tests/fixtures/make_preprocessed.py"""
+    repo = Path(__file__).resolve().parents[1]
+    fixture = json.loads((repo / "tests" / "fixtures" / "preprocessed.json").read_text(encoding="utf-8"))
+    for name, modes in fixture["samples"].items():
+        for mode, expected in modes.items():
+            _, signal = check_quality(load_csv(repo / "samples" / name), mode)
+            x = normalize_fixed(signal).T.astype(np.float64)
+            assert np.allclose(x.sum(axis=1), expected["sum"], atol=1e-3)
+            assert np.allclose((x ** 2).sum(axis=1), expected["sum_sq"], rtol=1e-5)
+            assert np.allclose(x[:, fixture["points"]], expected["values"], atol=1e-5)

@@ -16,7 +16,10 @@ REPO = Path(__file__).resolve().parents[1]
 SAMPLES = REPO / "samples"
 MANIFEST = json.loads((SAMPLES / "manifest.json").read_text(encoding="utf-8"))
 MODEL = REPO / "web" / "model" / "ecg_int8.onnx"
-TOLERANCE = 1e-5
+# The int8 model's output is 8-bit (steps of 1/255), and different CPUs run int8 maths with different
+# instructions, so the same input can land a few steps apart. Preprocessing is checked strictly
+# elsewhere (test_preprocessing_matches_fixture); probabilities get room for the hardware.
+TOLERANCE = 0.03
 
 
 @pytest.fixture(scope="module")
