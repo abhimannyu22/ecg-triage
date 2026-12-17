@@ -1,5 +1,6 @@
 """Run the ECG model with only NumPy and ONNX Runtime (no PyTorch, no dataset)."""
 import csv
+import hashlib
 import urllib.request
 from pathlib import Path
 
@@ -19,23 +20,51 @@ CLASS_NAMES = {
 }
 N_SAMPLES = 1000                     # 10 seconds at 100 Hz
 
-MODEL_URL = "https://github.com/abhimannyu22/ecg-triage/releases/download/v0.1.0/ecg_int8.onnx"
+# Where the model is downloaded from when it is not in the repository (for example after
+# `pip install` without cloning). Mirrors are tried in order. The SHA-256 fingerprint
+# guarantees that what arrives is exactly the model this code was tested with.
+MODEL_URLS = [
+    "https://github.com/abhimannyu22/ecg-triage/releases/download/v0.1.0/ecg_int8.onnx",
+]
+MODEL_SHA256 = "edad0840d24d74afb1a4442f282e8e6d2df1cad5f55f8312737318ccdde57247"
+
 REPO = Path(__file__).resolve().parents[2]
 LOCAL_MODELS = [REPO / "models" / "ecg_int8.onnx",          # your own export (not in Git)
                 REPO / "web" / "model" / "ecg_int8.onnx"]   # the copy the website uses (in Git)
 CACHE_MODEL = Path.home() / ".cache" / "ecg-triage" / "ecg_int8.onnx"
 
 
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def download_model(target=CACHE_MODEL):
+    """Download the model from the first mirror that works, and check its fingerprint."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(".part")
+    errors = []
+    for url in MODEL_URLS:
+        try:
+            print(f"Downloading model weights (1.4 MB) from {url} ...")
+            urllib.request.urlretrieve(url, partial)
+            if sha256(partial) != MODEL_SHA256:
+                raise ValueError("the file's SHA-256 fingerprint does not match")
+            partial.replace(target)                       # only a verified file gets the real name
+            return target
+        except Exception as error:                        # try the next mirror
+            errors.append(f"{url}: {error}")
+            partial.unlink(missing_ok=True)
+    raise RuntimeError("Could not download the model.\n" + "\n".join(errors))
+
+
 def find_model():
-    """Use a model already in the repo if there is one; otherwise download it once and cache it."""
+    """Use a model already in the repository if there is one; otherwise download it once and cache it."""
     for path in LOCAL_MODELS:
         if path.exists():
             return path
-    if not CACHE_MODEL.exists():
-        CACHE_MODEL.parent.mkdir(parents=True, exist_ok=True)
-        print(f"Downloading model weights (1.4 MB) from {MODEL_URL} ...")
-        urllib.request.urlretrieve(MODEL_URL, CACHE_MODEL)
-    return CACHE_MODEL
+    if CACHE_MODEL.exists() and sha256(CACHE_MODEL) == MODEL_SHA256:
+        return CACHE_MODEL
+    return download_model()
 
 
 def _is_number(text):

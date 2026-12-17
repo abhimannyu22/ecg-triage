@@ -57,3 +57,20 @@ def test_predict_cli_smoke():
     result = json.loads(out.stdout)
     (only,) = result.values()
     assert only["ok"] is False                                  # the noise-burst sample is refused
+
+
+def test_committed_model_matches_fingerprint():
+    """If the model is ever re-exported, MODEL_SHA256 and the release must be updated too."""
+    from ecg_triage import infer
+    assert infer.sha256(MODEL) == infer.MODEL_SHA256
+
+
+def test_download_skips_a_bad_mirror_and_verifies(tmp_path, monkeypatch):
+    """No network needed: 'download' from local files, the first one corrupted."""
+    from ecg_triage import infer
+    corrupted = tmp_path / "corrupted.onnx"
+    corrupted.write_bytes(b"not a model")
+    monkeypatch.setattr(infer, "MODEL_URLS", [corrupted.as_uri(), MODEL.as_uri()])
+    target = infer.download_model(tmp_path / "cache" / "ecg_int8.onnx")
+    assert infer.sha256(target) == infer.MODEL_SHA256
+    assert not target.with_suffix(".part").exists()
