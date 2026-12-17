@@ -3,6 +3,7 @@
 **[Live demo: abhimannyu22.github.io/ecg-triage](https://abhimannyu22.github.io/ecg-triage/)**
 
 [![CI](https://github.com/abhimannyu22/ecg-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/abhimannyu22/ecg-triage/actions/workflows/ci.yml)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/abhimannyu22/ecg-triage/blob/main/notebooks/demo.ipynb)
 [![Model on Hugging Face](https://img.shields.io/badge/model-Hugging%20Face-yellow)](https://huggingface.co/abhimannyu22/ecg-triage)
 
 A 1D ResNet that reads a 10-second ECG for five abnormality classes, measures exactly what a single-lead handheld device gives up compared with a 12-lead ECG, refuses to guess on noisy recordings, and runs entirely in your browser as a 1.36 MB int8 model.
@@ -45,6 +46,8 @@ Subgroups (sex, age), known failure modes and limitations are in the **[model ca
 ## Run it yourself
 
 No PyTorch and no dataset needed: the inference package depends only on NumPy and ONNX Runtime, and the model and 12 sample ECGs are in the repository.
+
+Quickest: the [Colab notebook](https://colab.research.google.com/github/abhimannyu22/ecg-triage/blob/main/notebooks/demo.ipynb) installs the package and runs all 12 examples in about a minute on a free CPU runtime.
 
 ```bash
 git clone https://github.com/abhimannyu22/ecg-triage.git
@@ -125,6 +128,7 @@ CI runs both on every push. The parity test loads the website's own `web/ecg.js`
 ```
 src/ecg_triage/   inference package: preprocessing, quality check, ONNX inference (NumPy + ONNX Runtime only)
 predict.py        command-line tool
+notebooks/        demo.ipynb, the Colab notebook
 training/         data loading, model, training, evaluation, export (PyTorch)
 web/              the browser demo (ONNX Runtime Web), model in web/model/
 samples/          12 PTB-XL test ECGs as CSV, with expected outputs in manifest.json
