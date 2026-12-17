@@ -1,0 +1,9 @@
+# Send Docker only what the image needs (keeps data/, models/, .venv/ and node_modules/ out).
+*
+!pyproject.toml
+!requirements-api.txt
+!src/
+!web/model/ecg_int8.onnx
+!samples/
+**/__pycache__
+**/*.egg-info

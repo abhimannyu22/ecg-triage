@@ -13,7 +13,8 @@ dependencies = [
 
 [project.optional-dependencies]
 train = ["torch", "wfdb", "pandas", "scikit-learn", "matplotlib", "tqdm", "onnx", "onnxscript"]
-dev = ["pytest", "ruff"]
+api = ["fastapi", "uvicorn", "python-multipart"]
+dev = ["pytest", "ruff", "fastapi", "python-multipart", "httpx"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

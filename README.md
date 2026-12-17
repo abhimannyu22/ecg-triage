@@ -43,6 +43,27 @@ What the numbers say:
 
 Subgroups (sex, age), known failure modes and limitations are in the **[model card](MODEL_CARD.md)**. The full tables are in [`results/`](results/).
 
+## Run the API with Docker
+
+```bash
+docker run -p 8000:8000 ghcr.io/abhimannyu22/ecg-triage:latest
+```
+
+Then open **http://localhost:8000/docs**: an interactive page where you can try every endpoint. The image holds the model and the 12 example ECGs, so it needs no internet once pulled and no GPU.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /samples/{ecg_id}` | run a built-in example, for example `17577` (normal) or `11124` (refused: saturated) |
+| `POST /predict/csv` | upload a CSV, 1000 rows x 12 leads in mV, optional header; `?mode=lead-I` for Lead I only |
+| `POST /predict` | send the same signal as JSON: `{"signal": [[...12 values...], ...1000 rows], "mode": "12-lead"}` |
+| `GET /info`, `GET /health` | input format, classes, noise limits, model fingerprint; liveness |
+
+```bash
+curl -X POST "http://localhost:8000/predict/csv?mode=12-lead" -F "file=@samples/record_17577.csv"
+```
+
+Every response carries the disclaimer. Build it yourself with `docker build -t ecg-triage .`; without Docker, `pip install -e ".[api]"` and `uvicorn ecg_triage.api:app`. CI builds the image and calls the API inside it on every push; pushing a version tag publishes it to GitHub Container Registry.
+
 ## Run it yourself
 
 No PyTorch and no dataset needed: the inference package depends only on NumPy and ONNX Runtime, and the model and 12 sample ECGs are in the repository.
@@ -117,17 +138,18 @@ Pushing a version tag (`git tag v0.2.0 && git push origin v0.2.0`) runs `.github
 ## Tests
 
 ```bash
-pytest           # preprocessing units, model vs expected outputs, predict.py smoke test
+pytest           # preprocessing units, model vs expected outputs, predict.py smoke test, API
 npm ci && npm test   # the browser's web/ecg.js + the model in Node vs Python
 ```
 
-CI runs both on every push. The parity test loads the website's own `web/ecg.js` unchanged, so the browser and Python cannot drift apart silently.
+For the API tests, install with `pip install -e ".[dev]"`. CI runs both on every push, and also builds the Docker image and tests the API inside it. The parity test loads the website's own `web/ecg.js` unchanged, so the browser and Python cannot drift apart silently.
 
 ## Repository layout
 
 ```
-src/ecg_triage/   inference package: preprocessing, quality check, ONNX inference (NumPy + ONNX Runtime only)
+src/ecg_triage/   inference package: preprocessing, quality check, ONNX inference (NumPy + ONNX Runtime only), api.py
 predict.py        command-line tool
+Dockerfile        the API image (FastAPI, pinned versions in requirements-api.txt)
 notebooks/        demo.ipynb, the Colab notebook
 training/         data loading, model, training, evaluation, export (PyTorch)
 web/              the browser demo (ONNX Runtime Web), model in web/model/

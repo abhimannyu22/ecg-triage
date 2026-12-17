@@ -1,6 +1,7 @@
 """Run the ECG model with only NumPy and ONNX Runtime (no PyTorch, no dataset)."""
 import csv
 import hashlib
+import io
 import urllib.request
 from pathlib import Path
 
@@ -76,16 +77,26 @@ def _is_number(text):
         return False
 
 
-def load_csv(path):
-    """Read a CSV with 1000 rows x 12 columns (leads I..V6, millivolts, 100 Hz). A header row is optional."""
-    with open(path, newline="") as f:
-        rows = [row for row in csv.reader(f) if row]
+def parse_csv(text, source="CSV"):
+    """Parse CSV text with 1000 rows x 12 columns (leads I..V6, millivolts, 100 Hz). A header row is optional."""
+    rows = [row for row in csv.reader(io.StringIO(text)) if row]
     if rows and not _is_number(rows[0][0]):
         rows = rows[1:]                                   # skip the header row
-    signal = np.array(rows, dtype=np.float32)
+    try:
+        signal = np.array(rows, dtype=np.float32)
+    except ValueError:
+        raise ValueError(f"{source}: expected 1000 rows x 12 columns of numbers") from None
     if signal.shape != (N_SAMPLES, 12):
-        raise ValueError(f"{path}: expected 1000 rows x 12 columns, got shape {signal.shape}")
+        raise ValueError(f"{source}: expected 1000 rows x 12 columns, got shape {signal.shape}")
+    if not np.isfinite(signal).all():
+        raise ValueError(f"{source}: contains NaN or infinite values")
     return signal
+
+
+def load_csv(path):
+    """Read a CSV file with 1000 rows x 12 columns (leads I..V6, millivolts, 100 Hz). A header row is optional."""
+    with open(path, newline="") as f:
+        return parse_csv(f.read(), source=str(path))
 
 
 class ECGTriage:
