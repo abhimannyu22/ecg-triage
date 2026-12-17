@@ -64,7 +64,7 @@ All numbers are on the **test fold (2,158 ECGs)**, which was not used for traini
 - **One model matches both specialists:** paired bootstrap differences −0.001 (−0.004 to +0.003) on 12 leads and −0.000 (−0.004 to +0.004) on Lead I.
 - **The cost of a single lead is 0.090 AUROC** (0.081 to 0.101), largest for MI (−0.14): Lead I views the lateral wall and misses most inferior and anterior infarcts.
 - **Calibration:** expected calibration error 0.026 (12-lead) and 0.051 (Lead I); probabilities are within a few percentage points of observed frequencies on average.
-- **int8 quantization** changed test AUROC by at most 0.0015. Latency: 3.4 ms p95 for one ECG on one laptop CPU core (model only).
+- **int8 quantization** changed test AUROC by at most 0.0015. Latency: 3.4 ms p95 for one ECG on one core of a 10th-generation Intel Core i3 laptop (model only).
 
 ### By subgroup (deployed model)
 
@@ -97,7 +97,7 @@ A rule-based check runs before the model: it refuses signals over 10 mV, a flat 
 
 ## Known failure modes
 
-From the 15 worst test predictions and the two refused recordings (`results/failure_gallery.md`):
+From the 15 worst test predictions and the two refused recordings (`results/failure_gallery.md`, with a likely reason for each):
 
 - **Old or hedged inferior infarcts are missed.** Several worst cases are reports of an old inferior MI or "inferior damage cannot be excluded" that the model reads as normal.
 - **Left anterior fascicular block can be read as MI**, a known mimic: it changes the inferior leads in a way that resembles an old inferior infarct (record 10563, MI 0.96).

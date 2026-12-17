@@ -1,0 +1,33 @@
+{
+  "_about": "Likely reasons for the failure gallery, keyed by ECG id. training/failures.py fills them into results/failure_gallery.md, so they survive a re-run. They are a reading of the cardiologist reports and the model outputs, not a clinical review.",
+  "reasons": {
+    "1447": "Label doubtful. The Swedish report says only 'sinus arrhythmia, left axis, slight intraventricular conduction delay'; it names no infarct and no hypertrophy, yet the label is MI and HYP. Static noise as well.",
+    "7895": "Old infarct. 'Status after inferior infarct': a healed MI can leave only small Q waves in II, III and aVF, which the model reads as normal.",
+    "1745": "Hedged, atrial-only finding. 'Left atrial overload possible ... normal': the HYP label rests on a possible P-wave change, which is small and coarse at 100 Hz, and the report itself ends with 'normal'.",
+    "11132": "Report contradicts the label. 'Premature atrial contractions, bigeminy ... otherwise normal ECG', but labelled STTC and HYP. The model's hesitant NORM 0.67 matches the report.",
+    "1268": "Subtle T wave. 'Unspecific abnormal T' in a 35-year-old: a non-specific T-wave change sits inside normal variation. Static noise as well.",
+    "4167": "Borderline case. The label includes NORM, and the report ends 'ECG probably normal'; HYP rests on 'left atrial overload possible'. The model agrees with the NORM part.",
+    "10766": "Noise hides a subtle block. 'Unspecific intraventricular block' with baseline drift, static and burst noise; the noise check mostly ignores slow drift, so this was not refused. The model was unsure (NORM 0.69).",
+    "13819": "Hedged inferior MI. 'Inferior myocardial damage cannot be excluded': the cardiologist was not sure either.",
+    "378": "Young patient. 'Right axis, left posterior hemiblock' at 17: a right axis is common in normal young people, and this block is diagnosed mostly from the axis, so the two are hard to separate.",
+    "10563": "Known mimic. Left anterior fascicular block changes the inferior leads in a way that resembles an old inferior infarct, and the report also says 'consider high lateral ischemia'. The model got CD right (0.84). Age shown as 300 means 90 or older.",
+    "3579": "Old infarct. 'Inferior infarct, probably old': as in 7895, little signal is left.",
+    "19017": "Hedged inferior MI. 'Inferior myocardial damage cannot be excluded', the same wording as 13819.",
+    "17648": "Interval, not shape. 'Prolonged QT, may be a drug effect or electrolyte disturbance': the QRS and T shapes look normal and only the timing is long, which the network does not measure explicitly.",
+    "2938": "Subtle T wave. 'Unspecific abnormal T', as in 1268.",
+    "19664": "Label partly doubtful. 'First-degree AV block, peripheral low voltage' is labelled CD and HYP, but low voltage is the opposite of hypertrophy. A first-degree block is only a longer PR interval, which is easy to miss; baseline drift as well. The model was unsure (NORM 0.62).",
+    "11124": "Correctly refused. A burst-noise spike reaches 13 mV, so the 12-lead quality check abstains instead of predicting; the outputs shown are what the model would have said.",
+    "17638": "Wrongly refused. Real left ventricular hypertrophy with limb-lead voltages up to 11.4 mV trips the 10 mV saturation limit, although the model would have been right (CD 0.60, HYP 0.79)."
+  },
+  "summary": [
+    "## Patterns",
+    "",
+    "- **Old or hedged inferior infarcts** (7895, 3579, 13819, 19017): four of the five rows whose biggest error is a missed MI; the reports say 'old' or 'cannot be excluded'.",
+    "- **Label or report disagreement** (1447, 1745, 11132, 4167, 19664): the report describes a normal or different ECG than the label says. Some 'errors' here are probably label errors.",
+    "- **Subtle T-wave or interval changes** (1268, 2938, 17648): non-specific T waves and a long QT, where the shape looks normal.",
+    "- **Mimics** (10563, 378): fascicular blocks that resemble an infarct or a normal young ECG.",
+    "- **Signal quality** (10766, 11124, 17638): slow drift is not caught by the noise check, and the fixed 10 mV limit refuses one real high-voltage ECG.",
+    "",
+    "These notes are my reading of the PTB-XL reports (German and Swedish, translated) and of the model's outputs, not a review by a cardiologist."
+  ]
+}

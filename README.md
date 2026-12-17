@@ -39,7 +39,7 @@ What the numbers say:
 - **Failure analysis changed the preprocessing.** Per-lead normalization erased absolute voltage, the main evidence for hypertrophy; switching to one fixed scale lifted HYP AUROC from 0.835 to 0.901 ([experiment](results/normalization_experiment.md)).
 - **Calibrated:** expected calibration error 0.026 with 12 leads, 0.051 with Lead I ([reliability diagrams](results/)).
 - **Abstention:** a signal-quality check keeps 99.9% of clean ECGs, and on a test set where half the ECGs carry added noise it lifts AUROC from 0.877 to 0.920 by refusing the unreadable ones.
-- **Small and fast:** int8 quantization to 1.36 MB changed AUROC by at most 0.0015; 3.4 ms p95 per ECG on one laptop CPU core ([benchmark](results/deployment.md)).
+- **Small and fast:** int8 quantization to 1.36 MB changed AUROC by at most 0.0015; 3.4 ms p95 per ECG on one core of a 10th-generation Intel Core i3 laptop ([benchmark](results/deployment.md)).
 
 Subgroups (sex, age), known failure modes and limitations are in the **[model card](MODEL_CARD.md)**. The full tables are in [`results/`](results/).
 
@@ -147,7 +147,7 @@ A retrained model will differ slightly from the published one (GPU training is n
 | Download PTB-XL | 1.8 GB zip, several GB of disk once unzipped and cached | depends on your connection |
 | Build the cache | the cache file is about 1 GB (21,388 ECGs x 12 leads x 1000 samples, float32) and is loaded into memory for training, so leave a few GB of RAM free | one-off |
 | Train one model | 1.26 M parameters; a GPU is strongly recommended. The results here were trained on a free Google Colab T4 | about 7 minutes per model on a T4 |
-| Inference | 1.36 MB int8 model, CPU only, NumPy + ONNX Runtime | 1.6 ms median, 3.4 ms p95 per ECG on one laptop CPU core ([benchmark](results/deployment.md)) |
+| Inference | 1.36 MB int8 model, CPU only, NumPy + ONNX Runtime | 1.6 ms median, 3.4 ms p95 per ECG on one core of a 10th-generation Intel Core i3 laptop ([benchmark](results/deployment.md)) |
 
 The browser demo, the pip package, the Colab notebook and the Docker image need no GPU and no dataset.
 

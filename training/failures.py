@@ -3,6 +3,7 @@
 python -m training.failures
 Writes results/failures/*.png and results/failure_gallery.md
 """
+import json
 from pathlib import Path
 
 import matplotlib
@@ -79,8 +80,13 @@ def main():
     selected = [(f"{n:02d}", i) for n, i in enumerate(worst, start=1)]
     selected += [(f"S{n}", i) for n, i in enumerate(saturated, start=1)]
 
+    # Hand-written explanations live in their own file so that re-running this script keeps them.
+    notes_file = Path("results/failure_notes.json")
+    written = json.loads(notes_file.read_text(encoding="utf-8")) if notes_file.exists() else {}
+    reasons = written.get("reasons", {})
+
     rows = [
-        "| # | ECG id | True | Predicted | Biggest error | Age / Sex | Cardiologist report | Notes | Why? (your analysis) |",
+        "| # | ECG id | True | Predicted | Biggest error | Age / Sex | Cardiologist report | Notes | Likely reason |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for label, i in selected:
@@ -101,11 +107,13 @@ def main():
         rows.append(
             f"| {label} | {ecg_id} | {true_text(y[i])} | {predicted_text(p[i])} | "
             f"{biggest_error(y[i], p[i])} | {int(info['age'])} / {sex} | "
-            f"{clean_text(info['report'])} | {', '.join(notes)} |  |"
+            f"{clean_text(info['report'])} | {', '.join(notes)} | {clean_text(reasons.get(str(ecg_id), ''))} |"
         )
         title = f"#{label}  ECG {ecg_id}  |  true: {true_text(y[i])}  |  predicted: {predicted_text(p[i])}"
         draw(X[i], title, OUT / f"{label}_ecg{ecg_id}.png")
 
+    if written.get("summary"):
+        rows += [""] + written["summary"]
     Path("results/failure_gallery.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("\n".join(rows))
     print(f"\nSaved {len(selected)} pictures in {OUT}")
