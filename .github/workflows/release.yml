@@ -1,0 +1,47 @@
+# Runs when you push a version tag (for example v0.1.0):
+#   1. checks the committed model against its SHA-256 fingerprint
+#   2. creates the GitHub Release and attaches the model
+#   3. if an HF_TOKEN secret exists, publishes the model and its page to Hugging Face
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the model's fingerprint
+        run: echo "edad0840d24d74afb1a4442f282e8e6d2df1cad5f55f8312737318ccdde57247  web/model/ecg_int8.onnx" | sha256sum --check
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" web/model/ecg_int8.onnx \
+            --title "$GITHUB_REF_NAME" \
+            --notes "ecg_int8.onnx: the deployed model (1D ResNet, lead-dropout training, int8 ONNX, 1.36 MB). Test macro AUROC 0.926 (12 leads), 0.836 (Lead I only) on PTB-XL fold 10. See MODEL_CARD.md. SHA-256: edad0840d24d74afb1a4442f282e8e6d2df1cad5f55f8312737318ccdde57247. Research and educational use only. Not a medical device."
+
+      - name: Publish to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        if: env.HF_TOKEN != ''
+        run: |
+          pip install "huggingface_hub>=0.25"
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo = "abhimannyu22/ecg-triage"
+          api.create_repo(repo, repo_type="model", private=False, exist_ok=True)
+          api.update_repo_settings(repo, private=False)
+          api.upload_file(path_or_fileobj="web/model/ecg_int8.onnx", path_in_repo="ecg_int8.onnx", repo_id=repo)
+          api.upload_file(path_or_fileobj="huggingface/README.md", path_in_repo="README.md", repo_id=repo)
+          print("Published https://huggingface.co/" + repo)
+          EOF
