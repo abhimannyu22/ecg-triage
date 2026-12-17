@@ -68,6 +68,8 @@ Every response carries the disclaimer. Build it yourself with `docker build -t e
 
 No PyTorch and no dataset needed: the inference package depends only on NumPy and ONNX Runtime, and the model and 12 sample ECGs are in the repository.
 
+Or open the repository in **GitHub Codespaces** (Code → Codespaces → Create codespace, or [this link](https://codespaces.new/abhimannyu22/ecg-triage)): a browser VS Code with the package, the API and the test tools already installed, so `make test` and `make api` work straight away.
+
 Quickest: the [Colab notebook](https://colab.research.google.com/github/abhimannyu22/ecg-triage/blob/main/notebooks/demo.ipynb) installs the package and runs all 12 examples in about a minute on a free CPU runtime.
 
 ```bash
@@ -104,25 +106,29 @@ Your own ECG: a CSV with 1000 rows and 12 columns (leads I, II, III, aVR, aVL, a
 
 ## Train and evaluate from scratch
 
-1. Download [PTB-XL 1.0.3](https://physionet.org/content/ptb-xl/1.0.3/) (about 1.7 GB) and unzip it into `data/ptb-xl/`.
-2. Install the training extras and build the cache (21,388 labelled ECGs, about 1 GB):
-
 ```bash
-pip install -e ".[train,dev]"
-python -m training.data
+make install-train   # pinned PyTorch, pandas, wfdb, ONNX tools (requirements-train.txt)
+make data            # downloads PTB-XL 1.0.3 from PhysioNet if needed, unzips it, builds the cache
+make train           # the three models, 30 epochs each, seed 42
+make eval            # results table and CIs, calibration, subgroups, abstention, failure gallery
+make export          # ONNX, int8, latency benchmark
+make samples         # demo samples and their expected outputs
 ```
 
-3. Train (about 7 minutes per model on a free Colab T4 GPU, seed 42):
+Each step skips work that is already done: `make data` reuses a PTB-XL zip you downloaded by hand, and `make train` skips models that already exist. `make` alone lists every command.
+
+<details>
+<summary>Without make (for example on Windows)</summary>
+
+Windows can install make with `winget install ezwinports.make`, or run the same steps directly:
 
 ```bash
+pip install -r requirements-train.txt && pip install -e ".[train,dev]"
+python -m training.download          # PTB-XL into data/ptb-xl/
+python -m training.data              # cache: data/processed/ptbxl_100hz.npz
 python -m training.train --leads dropout --epochs 30   # the deployed model
 python -m training.train --leads all --epochs 30       # 12-lead specialist
 python -m training.train --leads I --epochs 30         # Lead-I specialist
-```
-
-4. Evaluate, analyse and export:
-
-```bash
 python -m training.report            # results table, CIs, calibration
 python -m training.subgroups         # sex and age
 python -m training.abstention_eval   # signal-quality abstention
@@ -130,6 +136,20 @@ python -m training.failures          # the 15 worst predictions, drawn
 python -m training.export            # ONNX, int8, latency
 python -m training.make_samples      # demo samples and their expected outputs
 ```
+</details>
+
+A retrained model will differ slightly from the published one (GPU training is not bit-for-bit repeatable). The site, the package and the Docker image use the committed `web/model/ecg_int8.onnx`; to publish a new model, copy it there and update `MODEL_SHA256` in `src/ecg_triage/infer.py` and the fingerprint in the `Dockerfile` and `.github/workflows/release.yml`.
+
+## Runtime and hardware
+
+| Task | What it needs | Time |
+|---|---|---|
+| Download PTB-XL | 1.8 GB zip, several GB of disk once unzipped and cached | depends on your connection |
+| Build the cache | the cache file is about 1 GB (21,388 ECGs x 12 leads x 1000 samples, float32) and is loaded into memory for training, so leave a few GB of RAM free | one-off |
+| Train one model | 1.26 M parameters; a GPU is strongly recommended. The results here were trained on a free Google Colab T4 | about 7 minutes per model on a T4 |
+| Inference | 1.36 MB int8 model, CPU only, NumPy + ONNX Runtime | 1.6 ms median, 3.4 ms p95 per ECG on one laptop CPU core ([benchmark](results/deployment.md)) |
+
+The browser demo, the pip package, the Colab notebook and the Docker image need no GPU and no dataset.
 
 ## Releases
 
@@ -149,7 +169,10 @@ For the API tests, install with `pip install -e ".[dev]"`. CI runs both on every
 ```
 src/ecg_triage/   inference package: preprocessing, quality check, ONNX inference (NumPy + ONNX Runtime only), api.py
 predict.py        command-line tool
+Makefile          make data / train / eval / export / test / api
 Dockerfile        the API image (FastAPI, pinned versions in requirements-api.txt)
+.devcontainer/    GitHub Codespaces setup
+requirements-*.txt  exact versions: -train for training, -api for the Docker image
 notebooks/        demo.ipynb, the Colab notebook
 training/         data loading, model, training, evaluation, export (PyTorch)
 web/              the browser demo (ONNX Runtime Web), model in web/model/

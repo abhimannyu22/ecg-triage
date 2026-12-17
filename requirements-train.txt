@@ -1,0 +1,16 @@
+# Exact versions for training and evaluation (Python 3.12 to 3.14; Windows, Linux, macOS).
+# Used by `make install-train`. The inference package and the Docker image need far less
+# (see pyproject.toml and requirements-api.txt).
+# On Google Colab, `pip install -e ".[train,dev]"` keeps Colab's own CUDA build of PyTorch
+# instead of downloading this one; the results in this repository were trained that way.
+torch==2.15.0
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+wfdb==6.3.0
+matplotlib==3.11.2
+tqdm==4.70.2
+onnx==1.23.2
+onnxscript==0.7.2
+onnxruntime==1.32.0
+pytest==9.2.0

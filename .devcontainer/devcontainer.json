@@ -1,0 +1,21 @@
+{
+  // GitHub Codespaces / VS Code Dev Containers: the repository, ready to use in a browser.
+  // Installs the inference package, the API and the test tools (no PyTorch, no dataset),
+  // so `make test` and `make api` work as soon as it opens. For training, run
+  // `make install-train` and `make data` (several GB of disk; no GPU in a standard codespace).
+  "name": "ECG Triage",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "pip install -e \".[dev,api]\" && npm ci",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "ECG Triage API (/docs)", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter"]
+    }
+  }
+}
